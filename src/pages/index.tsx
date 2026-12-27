@@ -6,6 +6,10 @@ import { Users, BedDouble, Waves, ArrowRight, MapPin, Star, CheckCircle, Utensil
 import { home } from 'virtual:content';
 import { useLang } from '@/lib/lang-context';
 
+const FARES_WHATSAPP = 'https://wa.me/971501848844';
+const NASSER_WHATSAPP = 'https://wa.me/971503366441';
+const OPERATING_HOURS = '08:00 AM – 02:00 AM';
+
 // ─── Fade-in wrapper ───────────────────────────────────────────────────────────
 function FadeIn({ children, delay = 0, className = '' }: { children: React.ReactNode; delay?: number; className?: string }) {
   return (
@@ -41,9 +45,8 @@ function WhatsAppIcon({ className = 'w-5 h-5' }: { className?: string }) {
   );
 }
 
-
 function getCategorySlot(id: string): string {
-  if (id === 'cat-1') return '/airo-assets/images/pages/home/resort-aerial';
+  if (id === 'cat-1') return '/airo-assets/images/pages/home/farm-landscape';
   if (id === 'cat-2') return '/airo-assets/images/pages/home/chalet-exterior';
   if (id === 'cat-3') return '/airo-assets/images/pages/home/farm-landscape';
   if (id === 'cat-4') return '/airo-assets/images/pages/home/holiday-home';
@@ -51,10 +54,19 @@ function getCategorySlot(id: string): string {
   return '/airo-assets/images/pages/home/event-celebration';
 }
 
+function getCategoryRoute(id: string): string {
+  if (id === 'cat-1') return '/farm-stays';
+  if (id === 'cat-2') return '/chalets';
+  if (id === 'cat-3') return '/farm-stays';
+  if (id === 'cat-4') return '/holiday-homes';
+  if (id === 'cat-5') return '/rooms';
+  return '/events';
+}
+
 function getPropertySlot(id: string): string {
-  if (id === 'prop-1') return '/airo-assets/images/pages/home/resort-aerial';
-  if (id === 'prop-2') return '/airo-assets/images/pages/home/pool-mountain';
-  return '/airo-assets/images/pages/home/farm-landscape';
+  if (id === 'prop-1') return '/airo-assets/images/pages/home/pool-mountain';
+  if (id === 'prop-2') return '/airo-assets/images/pages/home/farm-landscape';
+  return '/airo-assets/images/pages/home/chalet-exterior';
 }
 
 // ─── Guide icons map ─────────────────────────────────────────────────────────
@@ -83,23 +95,32 @@ export default function HomePage() {
   return (
     <>
       <Helmet>
-        <title>Hatta Farm — Luxury Chalets, Resorts & Farm Stays in Hatta</title>
-        <meta name="description" content="Discover luxury chalets, resorts, farm stays and holiday homes in Hatta and Masfout. Book your perfect mountain escape with Hatta Farm." />
-        <meta property="og:title" content="Hatta Farm — Luxury Accommodation in Hatta" />
-        <meta property="og:description" content="Premium resorts, chalets, farm stays and event-friendly accommodation in the Hajar Mountains." />
+        <title>Hatta Farm — Holiday Homes, Farmhouses & Chalets in Hatta</title>
+        <meta name="description" content="Discover holiday homes, farmhouses, villas, and chalets in Hatta and Masfout. Book your mountain stay with Hatta Farm." />
+        <meta property="og:title" content="Hatta Farm — Holiday Homes & Chalets in Hatta" />
+        <meta property="og:description" content="Private farmhouses, villas, chalets, and event-friendly stays in the Hajar Mountains." />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://www.hattafarm.com" />
+        <meta property="og:url" content="https://www.hattafarm.com/" />
         <meta name="twitter:card" content="summary_large_image" />
       </Helmet>
 
       <main>
-        {/* ── HERO ─────────────────────────────────────────────────────────── */}
-        <section ref={heroRef} className="relative h-screen min-h-[600px] overflow-hidden flex items-center justify-center">
+        <style>{`
+          @keyframes hattaWaterDrift {
+            0% { transform: translateX(0%) scaleY(1); }
+            50% { transform: translateX(-16%) scaleY(1.08); }
+            100% { transform: translateX(0%) scaleY(1); }
+          }
+          .hatta-water-wave { animation: hattaWaterDrift 15s ease-in-out infinite; }
+        `}</style>
+
+        {/* ── HERO: سد حتا والمياه ──────────────────────────────────────────── */}
+        <section ref={heroRef} className="relative h-screen min-h-[600px] overflow-hidden flex items-center justify-center bg-gradient-to-b from-sky-950 via-teal-950 to-slate-950">
           <motion.div style={{ y: heroY }} className="absolute inset-0 scale-110">
             <img
               src="/airo-assets/images/pages/home/hero"
-              alt="Panoramic view of the Hatta mountains"
-              className="w-full h-full object-cover"
+              alt="Hatta Dam turquoise water and mountains"
+              className="w-full h-full object-cover opacity-80"
               fetchPriority="high"
               loading="eager"
               width={1920}
@@ -107,7 +128,14 @@ export default function HomePage() {
             />
           </motion.div>
 
-          <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/40 to-black/75 pointer-events-none" />
+          {/* تموجات مائية متحركة تحاكي بحيرة سد حتا */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[34%] overflow-hidden bg-gradient-to-b from-teal-700/35 via-cyan-900/55 to-slate-950/90">
+            <svg viewBox="0 0 1800 160" preserveAspectRatio="none" className="hatta-water-wave absolute top-0 left-0 h-24 w-[140%] opacity-40">
+              <path fill="#2dd4bf" d="M0,64C220,10,440,118,660,64C880,10,1100,118,1320,64C1540,10,1700,90,1800,64L1800,0L0,0Z" />
+            </svg>
+          </div>
+
+          <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/45 to-black/80 pointer-events-none" />
 
           <div className="relative z-10 text-center px-4 max-w-4xl mx-auto">
             <motion.div
@@ -124,30 +152,32 @@ export default function HomePage() {
 
               <GoldDivider />
 
-              <p className="text-white/80 text-base sm:text-lg mt-5 mb-8 max-w-2xl mx-auto leading-relaxed">
+              <p className="text-white/85 text-base sm:text-lg mt-5 mb-8 max-w-2xl mx-auto leading-relaxed">
                 {lang === 'ar' ? home.hero.subheadlineAr : home.hero.subheadlineEn}
               </p>
 
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <Link
-                  to="/resorts"
+                <a
+                  href="#units"
                   className="inline-flex items-center gap-2 bg-[hsl(var(--accent))] hover:bg-[hsl(var(--accent))]/90 text-white font-semibold px-8 py-3.5 rounded-full transition-all duration-300 text-sm sm:text-base"
                 >
-                  <span>{home.hero.ctaPrimaryEn}</span>
-                  <span className="text-white/70 text-xs" dir="rtl">{home.hero.ctaPrimaryAr}</span>
+                  <span>{lang === 'ar' ? 'اكتشف وحداتنا' : 'Explore Our Units'}</span>
                   <ArrowRight className="w-4 h-4" />
-                </Link>
+                </a>
                 <a
-                  href="https://wa.me/971000000000"
+                  href={FARES_WHATSAPP}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 border-2 border-white/60 hover:border-white text-white font-semibold px-8 py-3.5 rounded-full transition-all duration-300 text-sm sm:text-base hover:bg-white/10"
                 >
                   <WhatsAppIcon className="w-5 h-5" />
-                  <span>{home.hero.ctaSecondaryEn}</span>
-                  <span className="text-white/60 text-xs" dir="rtl">{home.hero.ctaSecondaryAr}</span>
+                  <span>{lang === 'ar' ? 'احجز عبر واتساب (فارس)' : 'Book via WhatsApp (Fares)'}</span>
                 </a>
               </div>
+
+              <p className="mt-5 text-xs text-white/75">
+                {lang === 'ar' ? `ساعات العمل: ${OPERATING_HOURS}` : `Hours: ${OPERATING_HOURS}`}
+              </p>
             </motion.div>
           </div>
 
@@ -166,8 +196,7 @@ export default function HomePage() {
         <section className="bg-[hsl(var(--primary))] py-6 px-4">
           <div className="max-w-5xl mx-auto">
             <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-4 sm:p-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 <div className="flex flex-col gap-1">
                   <label className="text-white/60 text-xs font-medium uppercase tracking-wider">Check-in / الوصول</label>
                   <input type="date" className="bg-white/10 border border-white/20 text-white rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-[hsl(var(--accent))] transition-colors" />
@@ -184,9 +213,12 @@ export default function HomePage() {
                         <option key={n} value={n}>{n} Guest{n > 1 ? 's' : ''}</option>
                       ))}
                     </select>
-                    <button className="bg-[hsl(var(--accent))] hover:bg-[hsl(var(--accent))]/90 text-white font-semibold px-5 rounded-lg transition-colors text-sm whitespace-nowrap">
-                      Search
-                    </button>
+                    <a
+                      href="#units"
+                      className="inline-flex items-center bg-[hsl(var(--accent))] hover:bg-[hsl(var(--accent))]/90 text-white font-semibold px-5 rounded-lg transition-colors text-sm whitespace-nowrap"
+                    >
+                      {lang === 'ar' ? 'بحث' : 'Search'}
+                    </a>
                   </div>
                 </div>
               </div>
@@ -196,15 +228,15 @@ export default function HomePage() {
 
         <div className="h-px bg-[hsl(var(--accent))]/30" />
 
-        {/* ── ACCOMMODATION CATEGORIES ─────────────────────────────────────── */}
-        <section className="bg-[hsl(var(--background))] py-20 px-4">
+        {/* ── ACCOMMODATION CATEGORIES: اكتشف وحداتنا ─────────────────────── */}
+        <section id="units" className="bg-[hsl(var(--background))] py-20 px-4">
           <div className="max-w-[1400px] mx-auto">
             <FadeIn className="text-center mb-12">
-              <p className="text-[hsl(var(--accent))] text-xs font-semibold uppercase tracking-widest mb-3">Our Accommodation</p>
+              <p className="text-[hsl(var(--accent))] text-xs font-semibold uppercase tracking-widest mb-3">Our Units</p>
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-light text-[hsl(var(--primary))]" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
-                Find Your Perfect Stay
+                {lang === 'ar' ? 'اكتشف وحداتنا' : 'Explore Our Units'}
               </h2>
-              <p className="text-[hsl(var(--muted-foreground))] mt-2 text-sm" dir="rtl">اعثر على إقامتك المثالية</p>
+              <p className="text-[hsl(var(--muted-foreground))] mt-2 text-sm" dir="rtl">بيوت عطلات واستراحات وشاليهات حتا</p>
               <div className="mt-4"><GoldDivider /></div>
             </FadeIn>
 
@@ -216,7 +248,7 @@ export default function HomePage() {
                   className={cat.size === 'large' ? 'lg:row-span-2' : ''}
                 >
                   <Link
-                    to={cat.id === "cat-1" ? "/resorts" : cat.id === "cat-2" ? "/chalets" : cat.id === "cat-3" ? "/farm-stays" : cat.id === "cat-4" ? "/holiday-homes" : cat.id === "cat-5" ? "/rooms" : "/events"}
+                    to={getCategoryRoute(cat.id)}
                     className="group relative w-full h-full rounded-2xl overflow-hidden block"
                   >
                     <img
@@ -331,13 +363,13 @@ export default function HomePage() {
                         </div>
                         <div className="flex gap-2">
                           <Link
-                            to="/resorts"
+                            to="/farm-stays"
                             className="text-[hsl(var(--primary))] border border-[hsl(var(--primary))]/30 hover:border-[hsl(var(--primary))] text-xs font-medium px-3 py-2 rounded-lg transition-colors"
                           >
                             Details
                           </Link>
                           <a
-                            href="https://wa.me/971000000000"
+                            href={FARES_WHATSAPP}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="bg-[hsl(var(--primary))] hover:bg-[hsl(var(--primary))]/90 text-white text-xs font-medium px-3 py-2 rounded-lg transition-colors flex items-center gap-1"
@@ -355,7 +387,7 @@ export default function HomePage() {
 
             <FadeIn className="text-center mt-10">
               <Link
-                to="/resorts"
+                to="/farm-stays"
                 className="inline-flex items-center gap-2 border-2 border-[hsl(var(--primary))] text-[hsl(var(--primary))] hover:bg-[hsl(var(--primary))] hover:text-white font-semibold px-8 py-3 rounded-full transition-all duration-300 text-sm"
               >
                 View All Properties
@@ -372,7 +404,7 @@ export default function HomePage() {
         <section className="relative py-24 px-4 overflow-hidden">
           <img
             src="/airo-assets/images/pages/home/event-celebration"
-            alt="Luxury event celebration"
+            alt="Private event celebration"
             className="absolute inset-0 w-full h-full object-cover"
             loading="lazy"
             width={1920}
@@ -411,7 +443,7 @@ export default function HomePage() {
               </div>
 
               <a
-                href="https://wa.me/971000000000"
+                href={NASSER_WHATSAPP}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 bg-[hsl(var(--accent))] hover:bg-[hsl(var(--accent))]/90 text-white font-semibold px-10 py-4 rounded-full transition-all duration-300 text-base"
@@ -527,7 +559,7 @@ export default function HomePage() {
 
         {/* ── FLOATING WHATSAPP ────────────────────────────────────────────── */}
         <motion.a
-          href="https://wa.me/971000000000"
+          href={FARES_WHATSAPP}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat with us on WhatsApp"
