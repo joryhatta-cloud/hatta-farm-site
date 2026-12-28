@@ -1,5 +1,4 @@
 import React from "react";
-import { Link } from "wouter";
 import { ArrowRight } from "lucide-react";
 
 export default function HomePage() {
@@ -26,13 +25,13 @@ export default function HomePage() {
           {properties.map((name) => (
             <div key={name} className="rounded-xl border bg-white p-4 shadow-sm">
               <p className="font-semibold">{name}</p>
-              <Link
+              <a
                 href="/bookings"
                 className="mt-3 inline-flex items-center gap-1 text-sm text-emerald-700"
               >
                 <span>تفاصيل وحجز</span>
                 <ArrowRight className="h-4 w-4" />
-              </Link>
+              </a>
             </div>
           ))}
         </div>
