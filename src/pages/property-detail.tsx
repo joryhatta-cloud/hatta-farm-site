@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion } from 'motion/react';
@@ -10,6 +10,8 @@ import type { Property } from '@/lib/property-types';
 import { useLang } from '@/lib/lang-context';
 import { getPropertyImage, buildWhatsAppUrl, CATEGORY_LABELS } from '@/lib/property-types';
 import { property_detail as lbl } from 'virtual:content';
+import { HATTA_UNITS, HATTA_CONTACT, type HattaUnit } from '@/data/hatta-units';
+import { SafeMediaImage } from '@/components/SafeMediaImage';
 
 function WhatsAppIcon({ className = 'w-5 h-5' }: { className?: string }) {
   return (
@@ -28,21 +30,62 @@ function AmenityBadge({ label }: { label: string }) {
   );
 }
 
+function findLocalUnit(slug?: string): HattaUnit | undefined {
+  if (!slug) return undefined;
+  const s = slug.toLowerCase();
+  return (
+    HATTA_UNITS.find((u) => u.slug.toLowerCase() === s || u.id.toLowerCase() === s) ||
+    HATTA_UNITS.find((u) => s.includes(u.slug.split('-')[0]))
+  );
+}
+
+function toIntlPhone(raw: string): string {
+  const digits = raw.replace(/\D/g, '');
+  if (digits.startsWith('971')) return digits;
+  if (digits.startsWith('0')) return '971' + digits.slice(1);
+  return '971' + digits;
+}
+
 export default function PropertyDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const { lang } = useLang();
+
+  const localUnit = useMemo(() => findLocalUnit(slug), [slug]);
   const [property, setProperty] = useState<Property | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!localUnit);
   const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
     if (!slug) return;
-    setLoading(true);
-    fetch('/api/properties/' + slug)
-      .then((r) => { if (r.status === 404) { setNotFound(true); setLoading(false); return null; } return r.json(); })
-      .then((data: Property | null) => { if (data) setProperty(data); setLoading(false); })
-      .catch(() => setLoading(false));
-  }, [slug]);
+    let cancelled = false;
+    setLoading(!localUnit);
+    setNotFound(false);
+
+    fetch('/api/properties/' + encodeURIComponent(slug))
+      .then((r) => {
+        if (!r.ok) return null;
+        return r.json();
+      })
+      .then((data: Property | null) => {
+        if (cancelled) return;
+        if (data && data.nameEn) {
+          setProperty(data);
+          setNotFound(false);
+        } else if (!localUnit) {
+          setNotFound(true);
+        }
+      })
+      .catch(() => {
+        if (!cancelled && !localUnit) setNotFound(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, localUnit]);
 
   if (loading) {
     return (
@@ -55,11 +98,13 @@ export default function PropertyDetailPage() {
     );
   }
 
-  if (notFound || !property) {
+  if (notFound || (!property && !localUnit)) {
     return (
       <main className="min-h-screen bg-[hsl(var(--background))] flex items-center justify-center px-4">
         <div className="text-center">
-          <h1 className="text-3xl font-light text-[hsl(var(--primary))] mb-3" style={{ fontFamily: "'Cormorant Garamond', serif" }}>{lbl.labels.notFoundTitle}</h1>
+          <h1 className="text-3xl font-light text-[hsl(var(--primary))] mb-3" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
+            {lbl.labels.notFoundTitle}
+          </h1>
           <p className="text-[hsl(var(--muted-foreground))] mb-6">{lbl.labels.notFoundDesc}</p>
           <Link to="/" className="inline-flex items-center gap-2 bg-[hsl(var(--primary))] text-white px-6 py-3 rounded-full text-sm font-medium">
             <ArrowLeft className="w-4 h-4" /> {lbl.labels.backHome}
@@ -69,37 +114,64 @@ export default function PropertyDetailPage() {
     );
   }
 
-  const cat = CATEGORY_LABELS[property.category];
-  const waUrl = buildWhatsAppUrl(property.whatsappNumber, property.nameEn);
-  const heroImg = getPropertyImage(property.slug);
+  const isCrystalVilla = (localUnit?.id === 'crystal-villa') || (property?.slug === 'crystal-villa');
+  const categoryKey = property?.category ?? (localUnit?.category === 'farms' ? 'farm-stays' : localUnit?.category === 'chalets' ? 'chalets' : 'holiday-homes');
+  const cat = CATEGORY_LABELS[categoryKey as keyof typeof CATEGORY_LABELS];
+
+  const nameEn = property?.nameEn ?? localUnit!.nameEn;
+  const nameAr = property?.nameAr ?? localUnit!.nameAr;
+  const descriptionEn = property?.descriptionEn ?? localUnit!.descriptionEn;
+  const descriptionAr = property?.descriptionAr ?? localUnit!.descriptionAr;
+  const locationEn = property?.locationEn ?? localUnit!.locationEn;
+  const locationAr = property?.locationAr ?? localUnit!.locationAr;
+  const bedrooms = property?.bedrooms ?? 4;
+  const bathrooms = property?.bathrooms ?? 4;
+  const maxGuests = property?.maxGuests ?? localUnit!.maxGuests;
+  const hasPool = property?.hasPool ?? localUnit!.hasPrivatePool;
+  const hasBreakfast = property?.hasBreakfast ?? false;
+  const hasKitchen = property?.hasKitchen ?? true;
+  const hasBbq = property?.hasBbq ?? true;
+  const hasHousekeeping = property?.hasHousekeeping ?? true;
+  const amenities = Array.isArray(property?.amenities) ? (property!.amenities as string[]) : (localUnit?.highlightsEn ?? []);
+
+  const primaryPhone = HATTA_CONTACT.staff.fares.phones[0];
+  const waPhone = property?.whatsappNumber ? toIntlPhone(property.whatsappNumber) : toIntlPhone(primaryPhone);
+  const waUrl = property?.whatsappNumber
+    ? buildWhatsAppUrl(property.whatsappNumber, nameEn)
+    : `https://wa.me/${waPhone}?text=${encodeURIComponent(`مرحباً، أرغب بالاستفسار عن ${nameAr}`)}`;
+
+  const resolvedHeroImg = localUnit?.image || getPropertyImage(property?.slug ?? '');
+  const fallbackImg = localUnit?.fallbackImage || '/airo-assets/uploads/uploads-hero-img-20261105-wa0039-ce8c0649.jpg';
+
+  const poolLabel = isCrystalVilla
+    ? 'Heated Pool · مسبح مدفأ (حصري لفيلا كريستال)'
+    : 'Standard Pool · مسبح بدون تدفئة';
 
   return (
     <>
       <Helmet>
-        <title>{property.nameEn} — Hatta Farm</title>
-        <meta name="description" content={property.descriptionEn ?? `${property.nameEn} in ${property.locationEn ?? 'Hatta'}. ${property.bedrooms} bedrooms, up to ${property.maxGuests} guests.`} />
-        <meta property="og:title" content={`${property.nameEn} — Hatta Farm`} />
-        <meta property="og:description" content={property.descriptionEn ?? ''} />
-        <meta property="og:image" content={heroImg} />
+        <title>{nameEn} — Hatta Farm</title>
+        <meta
+          name="description"
+          content={descriptionEn ?? `${nameEn} in ${locationEn}. ${bedrooms} bedrooms, up to ${maxGuests} guests.`}
+        />
+        <meta property="og:title" content={`${nameEn} — Hatta Farm`} />
+        <meta property="og:description" content={descriptionEn ?? ''} />
+        <meta property="og:image" content={resolvedHeroImg} />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
       </Helmet>
 
       <main>
-        {/* ── HERO IMAGE ───────────────────────────────────────────────────── */}
         <section className="relative h-72 sm:h-[480px] overflow-hidden">
-          <img
-            src={heroImg}
-            alt={property.nameEn}
+          <SafeMediaImage
+            src={resolvedHeroImg}
+            fallbackSrc={fallbackImg}
+            alt={nameEn}
             className="w-full h-full object-cover"
-            fetchPriority="high"
-            loading="eager"
-            width={1920}
-            height={600}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none" />
 
-          {/* Back button */}
           <div className="absolute top-4 left-4 z-10">
             <Link
               to={cat ? '/' + cat.slug : '/'}
@@ -110,7 +182,6 @@ export default function PropertyDetailPage() {
             </Link>
           </div>
 
-          {/* Bottom overlay info */}
           <div className="absolute bottom-0 left-0 right-0 p-6 z-10">
             <div className="max-w-[1200px] mx-auto">
               {cat && (
@@ -119,30 +190,29 @@ export default function PropertyDetailPage() {
                 </span>
               )}
               <h1 className="text-3xl sm:text-5xl font-light text-white mb-1" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
-                {lang === 'ar' ? property.nameAr : property.nameEn}
+                {lang === 'ar' ? nameAr : nameEn}
               </h1>
             </div>
           </div>
         </section>
 
-        {/* ── BREADCRUMB ───────────────────────────────────────────────────── */}
         <nav aria-label="Breadcrumb" className="bg-[hsl(var(--muted))] border-b border-[hsl(var(--border))] px-4 py-3">
           <div className="max-w-[1200px] mx-auto flex items-center gap-2 text-xs text-[hsl(var(--muted-foreground))] flex-wrap">
             <Link to="/" className="hover:text-[hsl(var(--primary))] transition-colors">Home</Link>
             <span>/</span>
-            {cat && <><Link to={'/' + cat.slug} className="hover:text-[hsl(var(--primary))] transition-colors">{cat.en}</Link><span>/</span></>}
-            <span className="text-[hsl(var(--primary))] font-medium">{property.nameEn}</span>
+            {cat && (
+              <>
+                <Link to={'/' + cat.slug} className="hover:text-[hsl(var(--primary))] transition-colors">{cat.en}</Link>
+                <span>/</span>
+              </>
+            )}
+            <span className="text-[hsl(var(--primary))] font-medium">{nameEn}</span>
           </div>
         </nav>
 
-        {/* ── MAIN CONTENT ─────────────────────────────────────────────────── */}
         <section className="bg-[hsl(var(--background))] py-10 px-4">
           <div className="max-w-[1200px] mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
-
-            {/* ── LEFT: Details ─────────────────────────────────────────────── */}
             <div className="lg:col-span-2 space-y-8">
-
-              {/* Quick stats */}
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -152,17 +222,17 @@ export default function PropertyDetailPage() {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                   <div className="text-center">
                     <BedDouble className="w-6 h-6 text-[hsl(var(--accent))] mx-auto mb-1" />
-                    <p className="text-2xl font-semibold text-[hsl(var(--primary))]">{property.bedrooms}</p>
+                    <p className="text-2xl font-semibold text-[hsl(var(--primary))]">{bedrooms}</p>
                     <p className="text-xs text-[hsl(var(--muted-foreground))]">Bedrooms · غرف</p>
                   </div>
                   <div className="text-center">
                     <Bath className="w-6 h-6 text-[hsl(var(--accent))] mx-auto mb-1" />
-                    <p className="text-2xl font-semibold text-[hsl(var(--primary))]">{property.bathrooms}</p>
+                    <p className="text-2xl font-semibold text-[hsl(var(--primary))]">{bathrooms}</p>
                     <p className="text-xs text-[hsl(var(--muted-foreground))]">Bathrooms · حمامات</p>
                   </div>
                   <div className="text-center">
                     <Users className="w-6 h-6 text-[hsl(var(--accent))] mx-auto mb-1" />
-                    <p className="text-2xl font-semibold text-[hsl(var(--primary))]">{property.maxGuests}</p>
+                    <p className="text-2xl font-semibold text-[hsl(var(--primary))]">{maxGuests}</p>
                     <p className="text-xs text-[hsl(var(--muted-foreground))]">Max Guests · ضيوف</p>
                   </div>
                   <div className="text-center">
@@ -173,7 +243,6 @@ export default function PropertyDetailPage() {
                 </div>
               </motion.div>
 
-              {/* Description */}
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -182,177 +251,3 @@ export default function PropertyDetailPage() {
               >
                 <h2 className="text-2xl font-semibold text-[hsl(var(--primary))] mb-4" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
                   {lbl.labels.aboutEn}
-                </h2>
-                <div className="h-px bg-[hsl(var(--accent))]/30 mb-4" />
-                {property.descriptionEn && (
-                  <p className="text-[hsl(var(--muted-foreground))] leading-relaxed mb-3">{lang === 'ar' ? (property.descriptionAr ?? property.descriptionEn) : property.descriptionEn}</p>
-                )}
-              </motion.div>
-
-              {/* Amenities */}
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.15, ease: 'easeOut' as const }}
-                className="bg-[hsl(var(--card))] rounded-2xl border border-[hsl(var(--border))] p-6"
-              >
-                <h2 className="text-2xl font-semibold text-[hsl(var(--primary))] mb-4" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
-                  {lbl.labels.amenitiesEn}
-                </h2>
-                <div className="h-px bg-[hsl(var(--accent))]/30 mb-4" />
-                <div className="flex flex-wrap gap-2 mb-4">
-                  {property.hasPool && <AmenityBadge label="Private Pool · مسبح خاص" />}
-                  {property.hasBreakfast && <AmenityBadge label="Breakfast Included · فطور شامل" />}
-                  {property.hasKitchen && <AmenityBadge label="Full Kitchen · مطبخ كامل" />}
-                  {property.hasBbq && <AmenityBadge label="BBQ Area · منطقة شواء" />}
-                  {property.hasHousekeeping && <AmenityBadge label="Daily Cleaning · تنظيف يومي" />}
-                  {(property.amenities as string[]).map((a) => (
-                    <AmenityBadge key={a} label={a} />
-                  ))}
-                </div>
-              </motion.div>
-
-              {/* Location */}
-              {property.locationEn && (
-                <motion.div
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.2, ease: 'easeOut' as const }}
-                  className="bg-[hsl(var(--card))] rounded-2xl border border-[hsl(var(--border))] p-6"
-                >
-                  <h2 className="text-2xl font-semibold text-[hsl(var(--primary))] mb-4" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
-                    {lbl.labels.locationEn}
-                  </h2>
-                  <div className="h-px bg-[hsl(var(--accent))]/30 mb-4" />
-                  <div className="flex items-start gap-3 mb-4">
-                    <MapPin className="w-5 h-5 text-[hsl(var(--accent))] flex-shrink-0 mt-0.5" />
-                    <div>
-                      <p className="text-[hsl(var(--foreground))] font-medium">{lang === 'ar' ? (property.locationAr ?? property.locationEn) : property.locationEn}</p>
-                    </div>
-                  </div>
-                  {property.mapsUrl && (
-                    <a
-                      href={property.mapsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 border border-[hsl(var(--primary))]/30 hover:border-[hsl(var(--primary))] text-[hsl(var(--primary))] text-sm font-medium px-4 py-2.5 rounded-xl transition-colors"
-                    >
-                      <MapPin className="w-4 h-4" />
-                      {lbl.labels.openMaps}
-                      <ExternalLink className="w-3.5 h-3.5 opacity-50" />
-                    </a>
-                  )}
-                </motion.div>
-              )}
-            </div>
-
-            {/* ── RIGHT: Booking sidebar ────────────────────────────────────── */}
-            <div className="lg:col-span-1">
-              <div className="sticky top-4 space-y-4">
-                {/* Price card */}
-                <motion.div
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.5, delay: 0.1, ease: 'easeOut' as const }}
-                  className="bg-[hsl(var(--card))] rounded-2xl border border-[hsl(var(--border))] p-6"
-                >
-                  {property.pricePerNight && (
-                    <div className="mb-4">
-                      <p className="text-xs text-[hsl(var(--muted-foreground))] uppercase tracking-wide mb-1">{lbl.labels.startingFrom}</p>
-                      <p className="text-3xl font-semibold text-[hsl(var(--primary))]" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
-                        {property.pricePerNight}
-                      </p>
-                    </div>
-                  )}
-
-                  <div className="h-px bg-[hsl(var(--accent))]/30 mb-4" />
-
-                  {/* Quick facts */}
-                  <div className="space-y-2 mb-5 text-sm text-[hsl(var(--muted-foreground))]">
-                    <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-1.5"><BedDouble className="w-4 h-4 text-[hsl(var(--accent))]" />Bedrooms</span>
-                      <span className="font-medium text-[hsl(var(--foreground))]">{property.bedrooms}</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-1.5"><Users className="w-4 h-4 text-[hsl(var(--accent))]" />Max guests</span>
-                      <span className="font-medium text-[hsl(var(--foreground))]">{property.maxGuests}</span>
-                    </div>
-                    {property.hasPool && (
-                      <div className="flex items-center justify-between">
-                        <span className="flex items-center gap-1.5"><Waves className="w-4 h-4 text-blue-500" />Pool</span>
-                        <span className="font-medium text-green-600">✓ Included</span>
-                      </div>
-                    )}
-                    {property.hasBreakfast && (
-                      <div className="flex items-center justify-between">
-                        <span className="flex items-center gap-1.5"><Coffee className="w-4 h-4 text-amber-500" />Breakfast</span>
-                        <span className="font-medium text-green-600">✓ Included</span>
-                      </div>
-                    )}
-                    {property.hasBbq && (
-                      <div className="flex items-center justify-between">
-                        <span className="flex items-center gap-1.5"><Flame className="w-4 h-4 text-orange-500" />BBQ</span>
-                        <span className="font-medium text-green-600">✓ Available</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* WhatsApp booking */}
-                  <a
-                    href={waUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full flex items-center justify-center gap-2 bg-[hsl(var(--whatsapp))] hover:bg-[hsl(var(--whatsapp-hover))] text-white font-semibold py-4 rounded-xl transition-colors text-base mb-3"
-                  >
-                    <WhatsAppIcon />
-                    {lbl.labels.bookWhatsApp}
-                  </a>
-                  <p className="text-center text-xs text-[hsl(var(--muted-foreground))]" dir="rtl">{lbl.labels.bookWhatsAppAr}</p>
-
-                  <div className="mt-4 pt-4 border-t border-[hsl(var(--border))]">
-                    <a
-                      href={'tel:+' + property.whatsappNumber}
-                      className="w-full flex items-center justify-center gap-2 border border-[hsl(var(--primary))]/30 hover:border-[hsl(var(--primary))] text-[hsl(var(--primary))] font-medium py-3 rounded-xl transition-colors text-sm"
-                    >
-                      <Phone className="w-4 h-4" />
-                      {lbl.labels.callEnquire}
-                    </a>
-                  </div>
-                </motion.div>
-
-                {/* Tabby note */}
-                <motion.div
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.5, delay: 0.2, ease: 'easeOut' as const }}
-                  className="bg-[hsl(var(--muted))] rounded-xl border border-[hsl(var(--border))] p-4 text-center"
-                >
-                  <p className="text-xs text-[hsl(var(--muted-foreground))]">
-                    💳 Pay in 4 interest-free instalments with <strong>Tabby</strong>
-                  </p>
-                  <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1" dir="rtl">ادفع على 4 أقساط بدون فوائد مع تابي</p>
-                </motion.div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Floating WhatsApp */}
-        <motion.a
-          href={waUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={lbl.labels.bookWhatsApp}
-          className="fixed bottom-6 right-6 z-50 w-14 h-14 bg-[hsl(var(--whatsapp))] hover:bg-[hsl(var(--whatsapp-hover))] rounded-full flex items-center justify-center shadow-lg transition-all duration-300 group"
-          initial={{ scale: 0, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: 0.8, duration: 0.4, ease: 'easeOut' as const }}
-          whileHover={{ scale: 1.1 }}
-        >
-          <span className="absolute inset-0 rounded-full bg-[hsl(var(--whatsapp))] animate-ping opacity-30" />
-          <WhatsAppIcon className="w-7 h-7 text-white relative z-10" />
-        </motion.a>
-      </main>
-    </>
-  );
-}
