@@ -16,8 +16,6 @@
     "callEnquireAr": "اتصل للاستفسار",
     "openMaps": "Open in Google Maps",
     "openMapsAr": "فتح في خرائط جوجل",
-    "tabbyEn": "Pay in 4 interest-free instalments with Tabby (Tamara available on select units)",
-    "tabbyAr": "ادفع على 4 أقساط بدون فوائد مع تابي (وتمارا متاحة لبعض الوحدات)",
     "bedroomsLabel": "Bedrooms",
     "bedroomsLabelAr": "غرف النوم",
     "bathroomsLabel": "Bathrooms",
@@ -70,4 +68,24 @@
       "nameEn": "Hatta Private Villa & Farmhouse",
       "nameAr": "فيلا ومزرعة حتا الخاصة",
       "taglineEn": "Nature. Luxury. Adventure.",
-      "taglineAr": "
+      "taglineAr": "الطبيعة. الفخامة. المغامرة.",
+      "stayEn": "Private bedrooms, spacious majlis, and outdoor seating",
+      "stayAr": "غرف نوم خاصة، مجلس واسع، وجلسات خارجية",
+      "amenitiesEn": "Private swimming pool, garden, fully equipped kitchen, parking",
+      "amenitiesAr": "مسبح خاص، حديقة، مطبخ مجهز بالكامل، مواقف سيارات",
+      "perksEn": "High-speed Wi-Fi, BBQ area, full privacy, pet friendly",
+      "perksAr": "واي فاي عالي السرعة، منطقة شواء، خصوصية تامة، مسموح بالحيوانات الأليفة",
+      "noteEn": "Ideal for families, gatherings, and private celebrations",
+      "noteAr": "مثالية للعائلات والتجمعات والمناسبات الخاصة",
+      "bookingUrl": "",
+      "airbnbUrl": "",
+      "websiteUrl": "https://www.hattafarm.com",
+      "contacts": [
+        { "nameEn": "Faris", "nameAr": "فارس", "phone": "0501848844" },
+        { "nameEn": "Nasser", "nameAr": "ناصر", "phone": "0503366441" }
+      ],
+      "locationEn": "Hatta, UAE",
+      "locationAr": "حتا، الإمارات"
+    }
+  ]
+}
