@@ -1,9 +1,14 @@
 {
+  "brand": {
+    "nameEn": "Hatta Farms",
+    "nameAr": "بيوت عطلات حتا",
+    "defaultLanguage": "en"
+  },
   "hero": {
     "headlineEn": "Discover Hatta Your Way",
     "headlineAr": "اكتشف حتا بطريقتك",
-    "subheadlineEn": "Luxury chalets, resorts & farm stays in the heart of the Hajar Mountains",
-    "subheadlineAr": "شاليهات فاخرة ومنتجعات وإقامات مزارع في قلب جبال الحجر",
+    "subheadlineEn": "Private chalets, farmhouses & stays by Hatta Farms in the heart of the Hajar Mountains",
+    "subheadlineAr": "شاليهات ومزارع خاصة وإقامات من بيوت عطلات حتا في قلب جبال الحجر",
     "ctaPrimaryEn": "Explore Stays",
     "ctaPrimaryAr": "استكشف الإقامات",
     "ctaSecondaryEn": "WhatsApp Us",
@@ -39,10 +44,10 @@
     },
     {
       "id": "cat-4",
-      "nameEn": "Holiday Homes",
-      "nameAr": "بيوت العطل",
-      "taglineEn": "Spacious homes for family getaways",
-      "taglineAr": "منازل واسعة لعطل العائلة",
+      "nameEn": "Hatta Farm Stays",
+      "nameAr": "بيوت عطلات حتا",
+      "taglineEn": "Spacious farms and villas for family getaways",
+      "taglineAr": "مزارع وفيلات واسعة لعطل العائلة",
       "href": "/holiday-homes",
       "size": "medium"
     },
@@ -68,45 +73,45 @@
   "featuredProperties": [
     {
       "id": "prop-1",
-      "nameEn": "Al Hajar Mountain Resort",
-      "nameAr": "منتجع جبل الحجر",
-      "locationEn": "Hatta, Dubai",
-      "locationAr": "حتا، دبي",
-      "type": "resort",
-      "bedrooms": 4,
-      "bathrooms": 3,
-      "guests": 10,
+      "nameEn": "Jasmin Hatta Chalet",
+      "nameAr": "شاليه الياسمين حتا",
+      "locationEn": "Hatta, UAE",
+      "locationAr": "حتا، الإمارات",
+      "type": "chalet",
+      "bedrooms": 1,
+      "bathrooms": 1,
+      "guests": 4,
       "hasPool": true,
       "priceFrom": 850,
-      "descriptionEn": "A premier mountain resort offering panoramic views of the Hajar Mountains with private pool and full amenities."
+      "descriptionEn": "Your private escape in the heart of Hatta with private pool, garden, free breakfast, and BBQ area."
     },
     {
       "id": "prop-2",
-      "nameEn": "Wadi Green Chalet",
-      "nameAr": "شاليه وادي الخضراء",
-      "locationEn": "Hatta, Dubai",
-      "locationAr": "حتا، دبي",
-      "type": "chalet",
-      "bedrooms": 3,
-      "bathrooms": 2,
-      "guests": 8,
+      "nameEn": "Jory Hatta Farmhouse",
+      "nameAr": "مزرعة جوري حتا",
+      "locationEn": "Hatta, UAE",
+      "locationAr": "حتا، الإمارات",
+      "type": "farm",
+      "bedrooms": 5,
+      "bathrooms": 5,
+      "guests": 35,
       "hasPool": true,
-      "priceFrom": 550,
-      "descriptionEn": "A serene private chalet nestled in lush greenery with a private pool and mountain backdrop."
+      "priceFrom": 1800,
+      "descriptionEn": "Luxury, privacy, and 100% secluded farm living in Hatta with pools, majlis, orchards, and mountain seating."
     },
     {
       "id": "prop-3",
-      "nameEn": "Masfout Farm Retreat",
-      "nameAr": "مزرعة مصفوت للاسترخاء",
-      "locationEn": "Masfout, Ajman",
-      "locationAr": "مصفوت، عجمان",
+      "nameEn": "Mamora Farmhouse",
+      "nameAr": "مزرعة مامورة",
+      "locationEn": "Hatta, UAE",
+      "locationAr": "حتا، الإمارات",
       "type": "farm",
-      "bedrooms": 5,
-      "bathrooms": 4,
-      "guests": 14,
+      "bedrooms": 3,
+      "bathrooms": 3,
+      "guests": 15,
       "hasPool": true,
       "priceFrom": 1200,
-      "descriptionEn": "An expansive farm retreat in Masfout perfect for large families and private celebrations."
+      "descriptionEn": "A private mountain farm surrounded by mango and fruit trees overlooking the dam with indoor and outdoor pools."
     }
   ],
   "events": {
@@ -152,21 +157,41 @@
     },
     {
       "id": "svc-3",
-      "en": "Airport Transfer",
-      "ar": "نقل المطار"
+      "en": "Special Requests",
+      "ar": "الطلبات الخاصة"
     },
     {
       "id": "svc-4",
+      "en": "Shisha Requests",
+      "ar": "طلبات الشيشة"
+    },
+    {
+      "id": "svc-5",
+      "en": "Charcoal & Firewood",
+      "ar": "طلبات الفحم أو الحطب"
+    },
+    {
+      "id": "svc-6",
+      "en": "In-Hatta Rides",
+      "ar": "توصيل مشاوير داخل حتا"
+    },
+    {
+      "id": "svc-7",
+      "en": "Buffet & Catering",
+      "ar": "تجهيز البوفيه والوجبات"
+    },
+    {
+      "id": "svc-8",
+      "en": "Helper Staff",
+      "ar": "عمال خدمة مساعدين"
+    },
+    {
+      "id": "svc-9",
       "en": "24/7 WhatsApp Support",
       "ar": "دعم واتساب 24/7"
     },
     {
-      "id": "svc-5",
-      "en": "Hatta Delivery",
-      "ar": "توصيل حتا"
-    },
-    {
-      "id": "svc-6",
+      "id": "svc-10",
       "en": "Daily Cleaning",
       "ar": "تنظيف يومي"
     }
