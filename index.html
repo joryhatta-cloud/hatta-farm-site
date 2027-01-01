@@ -1,31 +1,52 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-  <head>
-    <meta charset="UTF-8" />
-    <script>
-      (function () {
-        try {
-          var u = new URL(location.href);
-          if (u.searchParams.has('airoShareToken')) {
-            u.searchParams.delete('airoShareToken');
-            history.replaceState(null, '', u.toString());
-          }
-        } catch (e) {}
-      })();
-    </script>
-    <meta name="referrer" content="same-origin" />
-    <link rel="icon" href="/favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!--app-head-->
-    <script src="/airo-video-slots.js"></script>
-    <script src="/airo-logo-orientation.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
-</head>
-  <body class="fs-unmask-airo-app-builder">
-    <div id="app" class="fs-unmask-airo-app-builder"><!--app-html--></div>
-    <script type="module" src="/src/main.tsx"></script>
-    <script src="/analytics.js"></script>
-  </body>
-</html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بيوت عطلات حتا | Hatta Farms</title>
+  <style>
+    :root {
+      --bg: #f6f7f5;
+      --card: #ffffff;
+      --ink: #17211d;
+      --muted: #5a6661;
+      --primary: #1f5c46;
+      --border: #dfe5e1;
+      --wa: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    .topbar-wa {
+      background: #0f2f24;
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+    }
+    .topbar-wa a {
+      color: #fff;
+      background: var(--wa);
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .nav-
