@@ -25,6 +25,10 @@ export const routes: RouteObject[] = [
     element: <HomePage />,
   },
   {
+    path: '/bookings',
+    element: <ServicesPage />,
+  },
+  {
     path: '/contact',
     element: <ContactPage />,
   },
